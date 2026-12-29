@@ -32,6 +32,7 @@ h2{font-size:clamp(32px,4.6vw,50px)} h3{font-size:22px} p{margin:0;max-width:62c
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:99px;background:var(--char);color:#fff;font-weight:700;text-decoration:none}
 .btn:hover{background:var(--deep)} .fire{background:var(--fire);color:#2a1206} .fire:hover{background:#ff7d3b}
 :focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
 .todo{border:2px dashed currentColor;border-radius:12px;padding:12px 16px;font-size:15px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script type="application/ld+json">
@@ -334,6 +335,17 @@ if (BOOKING_URL) {
   for (const a of document.querySelectorAll('[data-book]')) { a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; }
   $('soon').remove();
 }
+// Scroll to sections without adding #names to the web address
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const el = $(a.getAttribute('href').slice(1));
+  if (!el) return;
+  e.preventDefault();
+  if (el.id === 'top') scrollTo(0, 0); else el.scrollIntoView();
+  el.tabIndex = -1; el.focus({preventScroll: true});
+});
+if (location.hash) { const el = $(location.hash.slice(1)); if (el) el.scrollIntoView(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
 // Stay estimator
 const RATE = {1: 40, 2: 70, 3: 110};
 const s = {dogs: 1, nights: 3, late: 0};
